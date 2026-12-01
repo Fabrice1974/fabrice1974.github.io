@@ -14,7 +14,7 @@ var newlyDetectedCount=0;
 
 // URL du Worker Cloudflare qui relaie les questions vers OpenAI — à remplir
 // une fois le Worker créé (voir le bloc 3/3 "Worker Cloudflare").
-var ASSISTANT_WORKER_URL='https://PASTE-TON-URL-CLOUDFLARE.workers.dev';
+var ASSISTANT_WORKER_URL='https://red-monitor-assistant.fabrice-nakach.workers.dev';
 
 var EXCLUDED_CELEX=['32022R1925','32022R2065','32009L0125'];
 var EXCLUDED_KEYWORDS=[' digital markets act ',' digital services act ',' dma ',' dsa '];
