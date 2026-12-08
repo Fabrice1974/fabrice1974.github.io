@@ -1,9 +1,9 @@
 /**
- * RED Monitor — scrape.mjs — v4.3
+ * RED Monitor — scrape.mjs — v4.4
  * Sources :
  *   - EUR-Lex SPARQL (détection live des nouveautés) + socle de textes de référence
  *   - data.gouv.fr API open data
- *   - API officielle Légifrance (PISTE) — recherche JORF
+ *   - API officielle Légifrance (PISTE) — recherche JORF, avec nouvelle tentative sur 429
  *   - OneSignal push notifications
  */
 
@@ -120,7 +120,7 @@ LIMIT 500`;
   try {
     console.log('[EUR-Lex] Requête SPARQL depuis', since);
     const res = await fetch(SPARQL_ENDPOINT + '?query=' + encodeURIComponent(query), {
-      headers: { 'Accept': 'application/sparql-results+json', 'User-Agent': 'RED-Monitor/4.3 (github.com/Fabrice1974)' },
+      headers: { 'Accept': 'application/sparql-results+json', 'User-Agent': 'RED-Monitor/4.4 (github.com/Fabrice1974)' },
       signal: AbortSignal.timeout(60000)
     });
     if (!res.ok) {
@@ -159,7 +159,7 @@ async function fetchDataGouv() {
     try {
       console.log('[data.gouv] Recherche :', q);
       const url = 'https://www.data.gouv.fr/api/1/datasets/?q=' + encodeURIComponent(q) + '&page_size=5&sort=-created';
-      const res = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'RED-Monitor/4.3 (github.com/Fabrice1974)' }, signal: AbortSignal.timeout(15000) });
+      const res = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'RED-Monitor/4.4 (github.com/Fabrice1974)' }, signal: AbortSignal.timeout(15000) });
       if (!res.ok) { console.warn('[data.gouv]', q, '→ HTTP', res.status); failures++; continue; }
       const json  = await res.json();
       const items = json.data || [];
@@ -215,12 +215,25 @@ async function fetchLegifranceAPI() {
           pageNumber: 1, pageSize: 10, operateur: 'ET', sort: 'PUBLICATION_DATE_DESC', typePagination: 'DEFAUT'
         }
       };
-      const res = await fetch('https://api.piste.gouv.fr/dila/legifrance/lf-engine-app/search', {
+
+      let res = await fetch('https://api.piste.gouv.fr/dila/legifrance/lf-engine-app/search', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(20000)
       });
+
+      if (res.status === 429) {
+        console.warn('[Légifrance API]', terme, '→ HTTP 429, nouvelle tentative dans 5s');
+        await new Promise(r => setTimeout(r, 5000));
+        res = await fetch('https://api.piste.gouv.fr/dila/legifrance/lf-engine-app/search', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(20000)
+        });
+      }
+
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
         console.warn('[Légifrance API]', terme, '→ HTTP', res.status, errText.slice(0, 300));
@@ -262,7 +275,7 @@ async function sendNotification(heading, message) {
 }
 
 async function main() {
-  console.log('=== RED Monitor v4.3 — Scan du', new Date().toISOString(), '===');
+  console.log('=== RED Monitor v4.4 — Scan du', new Date().toISOString(), '===');
   const knownIds    = loadJSON(KNOWN_IDS_FILE, []);
   const currentData = loadJSON(DATA_FILE, []);
   console.log('[Main] IDs connus :', knownIds.length, '| Textes en base :', currentData.length);
