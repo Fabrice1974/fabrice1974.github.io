@@ -3,7 +3,7 @@
     "id": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32026R2748",
     "cat": "eu_red",
     "tag": "Normes RED",
-    "isNew": true,
+    "isNew": false,
     "ref": "Acte (UE) 32026R2748",
     "title": "Règlement d’exécution (UE) 2026/2748 du Conseil du 14 décembre 2026 mettant en œuvre le règlement (UE) 2019/796 concernant des mesures restrictives contre les cyberattaques qui menacent l’Union ou ses États membres",
     "date": "14/12/2026",
@@ -22,7 +22,7 @@
     "id": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32026D2747",
     "cat": "eu_red",
     "tag": "Normes RED",
-    "isNew": true,
+    "isNew": false,
     "ref": "Acte (UE) 32026D2747",
     "title": "Décision (PESC) 2026/2747 du Conseil du 14 décembre 2026 modifiant la décision (PESC) 2019/797 concernant des mesures restrictives contre les cyberattaques qui menacent l’Union ou ses États membres",
     "date": "14/12/2026",
@@ -37,7 +37,6 @@
     "link": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32026D2747",
     "summary": "Nouveau texte détecté automatiquement lors du scan du 15/12/2026. Consultez le texte officiel via le lien ci-dessous pour connaître le champ d'application exact et la date d'entrée en vigueur."
   },
- 
   {
     "id": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32025R2052",
     "cat": "eu_related",
