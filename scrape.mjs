@@ -1,5 +1,5 @@
 /**
- * RED Monitor — scrape.mjs — v4.4
+ * RED Monitor — scrape.mjs — v4.5
  * Sources :
  *   - EUR-Lex SPARQL (détection live des nouveautés) + socle de textes de référence
  *   - data.gouv.fr API open data
@@ -115,12 +115,12 @@ SELECT DISTINCT ?celex ?title ?date WHERE {
 ORDER BY DESC(?date)
 LIMIT 500`;
 
-  const KEYWORDS = /radio[ée]lectri|radio equipment|2014\/53|smartphone|t[ée]l[ée]phone|tablette|ordinateur portable|[ée]quipement terminal|chargeur|usb|cyber.?(s[ée]curit[ée]|r[ée]silience|attaque)|r[ée]silience num[ée]rique|[ée]coconception|ecodesign|r[ée]parabilit|batterie|intelligence artificielle.{0,30}(produit|appareil|embarqu)|donn[ée]es.{0,20}(produit|connect|iot)|internet des objets|wearable|montre connect|lunettes connect|spectre radio|compatibilit[ée] [ée]lectromagn|durabilit[ée]|greenwashing|all[ée]gations? environnementales/i;
+  const KEYWORDS = /radio[ée]lectri|radio equipment|2014\/53|smartphone|t[ée]l[ée]phone|tablette|ordinateur portable|[ée]quipement terminal|chargeur|usb|cyber.?(s[ée]curit[ée]|r[ée]silience|attaque)|r[ée]silience num[ée]rique|[ée]coconception|ecodesign|r[ée]parabilit|batterie|intelligence artificielle.{0,30}(produit|appareil|embarqu)|donn[ée]es.{0,20}(produit|connect|iot)|internet des objets|wearable|montre connect|lunettes connect|spectre radio|compatibilit[ée] [ée]lectromagn|durabilit[ée].{0,40}(produit|appareil|smartphone|tablette|[ée]quipement|batterie)|(produit|appareil|smartphone|tablette|[ée]quipement|batterie).{0,40}durabilit[ée]|greenwashing|all[ée]gations? environnementales/i;
 
   try {
     console.log('[EUR-Lex] Requête SPARQL depuis', since);
     const res = await fetch(SPARQL_ENDPOINT + '?query=' + encodeURIComponent(query), {
-      headers: { 'Accept': 'application/sparql-results+json', 'User-Agent': 'RED-Monitor/4.4 (github.com/Fabrice1974)' },
+      headers: { 'Accept': 'application/sparql-results+json', 'User-Agent': 'RED-Monitor/4.5 (github.com/Fabrice1974)' },
       signal: AbortSignal.timeout(60000)
     });
     if (!res.ok) {
@@ -159,7 +159,7 @@ async function fetchDataGouv() {
     try {
       console.log('[data.gouv] Recherche :', q);
       const url = 'https://www.data.gouv.fr/api/1/datasets/?q=' + encodeURIComponent(q) + '&page_size=5&sort=-created';
-      const res = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'RED-Monitor/4.4 (github.com/Fabrice1974)' }, signal: AbortSignal.timeout(15000) });
+      const res = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'RED-Monitor/4.5 (github.com/Fabrice1974)' }, signal: AbortSignal.timeout(15000) });
       if (!res.ok) { console.warn('[data.gouv]', q, '→ HTTP', res.status); failures++; continue; }
       const json  = await res.json();
       const items = json.data || [];
@@ -275,7 +275,7 @@ async function sendNotification(heading, message) {
 }
 
 async function main() {
-  console.log('=== RED Monitor v4.4 — Scan du', new Date().toISOString(), '===');
+  console.log('=== RED Monitor v4.5 — Scan du', new Date().toISOString(), '===');
   const knownIds    = loadJSON(KNOWN_IDS_FILE, []);
   const currentData = loadJSON(DATA_FILE, []);
   console.log('[Main] IDs connus :', knownIds.length, '| Textes en base :', currentData.length);
